@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,12 +6,32 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 model Produto {
-  id        Int      @id @default(autoincrement())
-  nome      String
-  descricao String?
-  categoria String
-  preco     Float
-  estoque   Int      @default(0)
-  criadoEm  DateTime @default(now())
+  id            Int            @id @default(autoincrement())
+  nome          String
+  descricao     String?
+  categoria     String
+  preco         Float
+  estoque       Int            @default(0)
+  criadoEm      DateTime       @default(now())
+  movimentacoes Movimentacao[]
+}
+
+model Movimentacao {
+  id            Int      @id @default(autoincrement())
+  produtoId     Int?
+  produtoNome   String
+  tipo          TipoMovimentacao
+  quantidade    Int
+  estoqueAntes  Int
+  estoqueDepois Int
+  criadoEm      DateTime @default(now())
+
+  produto Produto? @relation(fields: [produtoId], references: [id], onDelete: SetNull)
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
 }

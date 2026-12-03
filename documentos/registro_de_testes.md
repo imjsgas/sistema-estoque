@@ -40,3 +40,43 @@ Esta seção será atualizada conforme os testes e as implementações forem rea
 ## 5. Conclusão parcial
 
 O ambiente de desenvolvimento está funcionando e preparado para receber as novas funcionalidades da versão 2.0.
+
+## 6. Testes do backend de movimentações
+
+Data: 03/12/2026.
+
+Produto utilizado: Mouse Gamer RBG (ID 5).
+
+| Teste | Resultado esperado | Status |
+|---|---|---|
+| Entrada de 5 unidades | Estoque de 15 para 20 unidades | Aprovado |
+| Saída de 2 unidades | Estoque de 20 para 18 unidades | Aprovado |
+| Tentativa de saída de 50 unidades | Operação bloqueada por estoque insuficiente | Aprovado |
+| Consulta do histórico | Exibição das entradas e saídas realizadas | Aprovado |
+
+### Erro identificado durante a implementação
+
+Durante a geração do Prisma Client, ocorreu o erro EPERM: operation not permitted.
+
+A causa provável foi a utilização dos arquivos do Prisma pelo backend enquanto o servidor estava em execução.
+
+### Solução aplicada
+
+- Interrupção temporária do backend.
+- Execução do comando npx.cmd prisma generate.
+- Reinicialização do backend.
+
+### Decisões de engenharia
+
+- Criação da tabela Movimentacao no PostgreSQL.
+- Relacionamento entre produtos e movimentações.
+- Utilização de transações para garantir a consistência dos dados.
+- Validação das quantidades movimentadas.
+- Bloqueio de operações que resultariam em estoque negativo.
+- Preservação do histórico após a exclusão de produtos.
+
+### Conclusão
+
+Os testes das operações de movimentação no backend foram aprovados conforme as verificações realizadas durante o desenvolvimento.
+
+A integração dessas funcionalidades com o frontend permanece pendente.
