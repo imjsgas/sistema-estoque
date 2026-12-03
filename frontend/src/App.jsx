@@ -1,6 +1,7 @@
-
 import { useState, useEffect } from "react";
 import "./App.css";
+
+const API = "http://localhost:3000";
 
 function App() {
   const [nome, setNome] = useState("");
@@ -9,23 +10,40 @@ function App() {
   const [estoque, setEstoque] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [produtos, setProdutos] = useState([]);
-
-const totalProdutos = produtos.length;
-
-const totalUnidades = produtos.reduce(
-  (total, produto) => total + produto.estoque,
-  0
-);
-
-const produtosEstoqueBaixo = produtos.filter(
-  (produto) => produto.estoque <= 5
-).length;
-
   const [pesquisa, setPesquisa] = useState("");
+
+  const [movimentacoes, setMovimentacoes] = useState([]);
+  const [produtoSelecionado, setProdutoSelecionado] = useState(null);
+  const [tipoMovimentacao, setTipoMovimentacao] = useState("ENTRADA");
+  const [quantidade, setQuantidade] = useState("");
+  const [erroMovimentacao, setErroMovimentacao] = useState("");
+  const [processando, setProcessando] = useState(false);
+
+  const totalProdutos = produtos.length;
+
+  const totalUnidades = produtos.reduce(
+    (total, produto) => total + produto.estoque,
+    0
+  );
+
+  const produtosEstoqueBaixo = produtos.filter(
+    (produto) => produto.estoque <= 5
+  ).length;
+
+  const produtosFiltrados = produtos.filter((produto) =>
+    produto.nome.toLowerCase().includes(pesquisa.toLowerCase())
+  );
+
+  function formatarPreco(valor) {
+    return valor.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+  }
 
   async function carregarProdutos() {
     try {
-      const resposta = await fetch("http://localhost:3000/produtos");
+      const resposta = await fetch(`${API}/produtos`);
 
       if (!resposta.ok) {
         throw new Error("Erro ao buscar produtos");
@@ -39,15 +57,32 @@ const produtosEstoqueBaixo = produtos.filter(
     }
   }
 
+  async function carregarMovimentacoes() {
+    try {
+      const resposta = await fetch(`${API}/movimentacoes`);
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao buscar movimentações");
+      }
+
+      const dados = await resposta.json();
+      setMovimentacoes(dados);
+    } catch (erro) {
+      console.error(erro);
+      setMensagem("Erro ao carregar movimentações.");
+    }
+  }
+
   useEffect(() => {
     carregarProdutos();
+    carregarMovimentacoes();
   }, []);
 
   async function cadastrarProduto(e) {
     e.preventDefault();
 
     try {
-      const resposta = await fetch("http://localhost:3000/produtos", {
+      const resposta = await fetch(`${API}/produtos`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -61,7 +96,8 @@ const produtosEstoqueBaixo = produtos.filter(
       });
 
       if (!resposta.ok) {
-        throw new Error("Erro ao cadastrar produto");
+        const dados = await resposta.json();
+        throw new Error(dados.erro || "Erro ao cadastrar produto");
       }
 
       setMensagem("Produto cadastrado com sucesso!");
@@ -74,134 +110,222 @@ const produtosEstoqueBaixo = produtos.filter(
       await carregarProdutos();
     } catch (erro) {
       console.error(erro);
-      setMensagem("Erro ao cadastrar produto.");
+      setMensagem(erro.message);
     }
   }
 
+  async function excluirProduto(id) {
+    const confirmar = window.confirm(
+      "Tem certeza que deseja excluir este produto?"
+    );
 
-async function excluirProduto(id) {
-  const confirmar = window.confirm(
-    "Tem certeza que deseja excluir este produto?"
-  );
+    if (!confirmar) return;
 
-  if (!confirmar) {
-    return;
-  }
-
-  try {
-    const resposta = await fetch(
-      `http://localhost:3000/produtos/${id}`,
-      {
+    try {
+      const resposta = await fetch(`${API}/produtos/${id}`, {
         method: "DELETE"
+      });
+
+      if (!resposta.ok) {
+        throw new Error("Erro ao excluir produto");
       }
+
+      setMensagem("Produto excluído com sucesso!");
+
+      await carregarProdutos();
+      await carregarMovimentacoes();
+    } catch (erro) {
+      console.error(erro);
+      setMensagem("Erro ao excluir produto.");
+    }
+  }
+
+  async function editarProduto(produto) {
+    const novoNome = window.prompt(
+      "Nome do produto:",
+      produto.nome
     );
 
-    if (!resposta.ok) {
-      throw new Error("Erro ao excluir produto");
-    }
+    if (novoNome === null) return;
 
-    setMensagem("Produto excluído com sucesso!");
-    await carregarProdutos();
-  } catch (erro) {
-    console.error(erro);
-    setMensagem("Erro ao excluir produto.");
-  }
-}
-
-
-async function editarProduto(produto) {
-  const novoNome = window.prompt("Nome do produto:", produto.nome);
-  if (novoNome === null) return;
-
-  const novaCategoria = window.prompt("Categoria:", produto.categoria);
-  if (novaCategoria === null) return;
-
-  const novoPreco = window.prompt("Preço:", produto.preco);
-  if (novoPreco === null) return;
-
-  const novoEstoque = window.prompt("Estoque:", produto.estoque);
-  if (novoEstoque === null) return;
-
-  const precoNumero = Number(novoPreco.replace(",", "."));
-  const estoqueNumero = Number(novoEstoque);
-
-  if (
-    !novoNome.trim() ||
-    !novaCategoria.trim() ||
-    !novoPreco.trim() ||
-    !novoEstoque.trim() ||
-    !Number.isFinite(precoNumero) ||
-    precoNumero < 0 ||
-    !Number.isInteger(estoqueNumero) ||
-    estoqueNumero < 0
-  ) {
-    setMensagem("Preencha os campos com valores válidos.");
-    return;
-  }
-
-  try {
-    const resposta = await fetch(
-      `http://localhost:3000/produtos/${produto.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          nome: novoNome.trim(),
-          descricao: produto.descricao,
-          categoria: novaCategoria.trim(),
-          preco: precoNumero,
-          estoque: estoqueNumero
-        })
-      }
+    const novaCategoria = window.prompt(
+      "Categoria:",
+      produto.categoria
     );
 
-    if (!resposta.ok) {
-      throw new Error("Erro ao editar produto");
+    if (novaCategoria === null) return;
+
+    const novoPreco = window.prompt(
+      "Preço:",
+      produto.preco
+    );
+
+    if (novoPreco === null) return;
+
+    const novoEstoque = window.prompt(
+      "Estoque:",
+      produto.estoque
+    );
+
+    if (novoEstoque === null) return;
+
+    const precoNumero = Number(novoPreco.replace(",", "."));
+    const estoqueNumero = Number(novoEstoque);
+
+    if (
+      !novoNome.trim() ||
+      !novaCategoria.trim() ||
+      !novoPreco.trim() ||
+      !novoEstoque.trim() ||
+      !Number.isFinite(precoNumero) ||
+      precoNumero < 0 ||
+      !Number.isInteger(estoqueNumero) ||
+      estoqueNumero < 0
+    ) {
+      setMensagem("Preencha os campos com valores válidos.");
+      return;
     }
 
-    setMensagem("Produto atualizado com sucesso!");
-    await carregarProdutos();
-  } catch (erro) {
-    console.error(erro);
-    setMensagem("Erro ao atualizar produto.");
+    try {
+      const resposta = await fetch(
+        `${API}/produtos/${produto.id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            nome: novoNome.trim(),
+            descricao: produto.descricao,
+            categoria: novaCategoria.trim(),
+            preco: precoNumero,
+            estoque: estoqueNumero
+          })
+        }
+      );
+
+      if (!resposta.ok) {
+        const dados = await resposta.json();
+        throw new Error(dados.erro || "Erro ao editar produto");
+      }
+
+      setMensagem("Produto atualizado com sucesso!");
+
+      await carregarProdutos();
+      await carregarMovimentacoes();
+    } catch (erro) {
+      console.error(erro);
+      setMensagem(erro.message);
+    }
   }
-}
+
+  function abrirMovimentacao(produto, tipo) {
+    setProdutoSelecionado(produto);
+    setTipoMovimentacao(tipo);
+    setQuantidade("");
+    setErroMovimentacao("");
+  }
+
+  function fecharMovimentacao() {
+    setProdutoSelecionado(null);
+    setQuantidade("");
+    setErroMovimentacao("");
+  }
+
+  async function realizarMovimentacao(e) {
+    e.preventDefault();
+
+    if (!produtoSelecionado || processando) return;
+
+    const quantidadeNumero = Number(quantidade);
+
+    if (
+      !Number.isInteger(quantidadeNumero) ||
+      quantidadeNumero <= 0
+    ) {
+      setErroMovimentacao(
+        "Informe uma quantidade inteira maior que zero."
+      );
+      return;
+    }
+
+    if (
+      tipoMovimentacao === "SAIDA" &&
+      quantidadeNumero > produtoSelecionado.estoque
+    ) {
+      setErroMovimentacao(
+        "Estoque insuficiente para realizar a saída."
+      );
+      return;
+    }
+
+    setProcessando(true);
+    setErroMovimentacao("");
+
+    try {
+      const resposta = await fetch(
+        `${API}/produtos/${produtoSelecionado.id}/movimentacoes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            tipo: tipoMovimentacao,
+            quantidade: quantidadeNumero
+          })
+        }
+      );
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro || "Erro ao realizar movimentação"
+        );
+      }
+
+      setMensagem(
+        tipoMovimentacao === "ENTRADA"
+          ? "Entrada de estoque realizada com sucesso!"
+          : "Saída de estoque realizada com sucesso!"
+      );
+
+      fecharMovimentacao();
+
+      await carregarProdutos();
+      await carregarMovimentacoes();
+    } catch (erro) {
+      console.error(erro);
+      setErroMovimentacao(erro.message);
+    } finally {
+      setProcessando(false);
+    }
+  }
 
   return (
     <div className="container">
       <h1>Sistema de Gerenciamento de Estoque</h1>
       <p>Controle seus produtos de forma simples.</p>
 
-<div className="painel-resumo">
-  <div className="card-resumo">
-    <h3>Produtos Cadastrados</h3>
-    <strong>{totalProdutos}</strong>
-  </div>
+      <div className="painel-resumo">
+        <div className="card-resumo">
+          <h3>Produtos Cadastrados</h3>
+          <strong>{totalProdutos}</strong>
+        </div>
 
-  <div className="card-resumo">
-    <h3>Unidades em Estoque</h3>
-    <strong>{totalUnidades}</strong>
-  </div>
+        <div className="card-resumo">
+          <h3>Unidades em Estoque</h3>
+          <strong>{totalUnidades}</strong>
+        </div>
 
-  <div className="card-resumo alerta">
-    <h3>Estoque Baixo</h3>
-    <strong>{produtosEstoqueBaixo}</strong>
-  </div>
-</div>
-
+        <div className="card-resumo alerta">
+          <h3>Estoque Baixo</h3>
+          <strong>{produtosEstoqueBaixo}</strong>
+        </div>
+      </div>
 
       <h2>Cadastro de Produtos</h2>
-
-<input
-  type="text"
-  placeholder="Pesquisar produto pelo nome..."
-  value={pesquisa}
-  onChange={(e) => setPesquisa(e.target.value)}
-  className="campo-pesquisa"
-/>
-
 
       <form onSubmit={cadastrarProduto}>
         <input
@@ -240,77 +364,254 @@ async function editarProduto(produto) {
           required
         />
 
-        <button type="submit">Cadastrar Produto</button>
+        <button type="submit">
+          Cadastrar Produto
+        </button>
       </form>
 
-      {mensagem && <p>{mensagem}</p>}
+      {mensagem && (
+        <p className="mensagem" role="status">
+          {mensagem}
+        </p>
+      )}
 
       <h2>Produtos Cadastrados</h2>
 
-      {produtos.length === 0 ? (
-        <p>Nenhum produto cadastrado.</p>
+      <input
+        type="text"
+        placeholder="Pesquisar produto pelo nome..."
+        value={pesquisa}
+        onChange={(e) => setPesquisa(e.target.value)}
+        className="campo-pesquisa"
+      />
+
+      {produtosFiltrados.length === 0 ? (
+        <p>Nenhum produto encontrado.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nome</th>
-              <th>Categoria</th>
-              <th>Preço</th>
-              <th>Estoque</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {produtos
-  .filter((produto) =>
-    produto.nome.toLowerCase().includes(pesquisa.toLowerCase())
-  )
-  .map((produto) => (
-              <tr key={produto.id}>
-                <td>{produto.id}</td>
-                <td>{produto.nome}</td>
-                <td>{produto.categoria}</td>
-                <td>
-                  R$ {produto.preco.toFixed(2)}
-                </td>
-                
-<td>
-  {produto.estoque <= 5 ? (
-    <span className="estoque-baixo">
-      {produto.estoque} - Estoque baixo!
-    </span>
-  ) : (
-    <span className="estoque-normal">
-      {produto.estoque} - Normal
-    </span>
-  )}
-</td>
-
-               
-<td>
-  <button
-    type="button"
-    onClick={() => editarProduto(produto)}
-    className="btn-editar"
-  >
-    Editar
-  </button>
-
-  <button
-    type="button"
-    onClick={() => excluirProduto(produto.id)}
-    className="btn-excluir"
-  >
-    Excluir
-  </button>
-</td>
-
+        <div className="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {produtosFiltrados.map((produto) => (
+                <tr key={produto.id}>
+                  <td>{produto.id}</td>
+                  <td>{produto.nome}</td>
+                  <td>{produto.categoria}</td>
+                  <td>{formatarPreco(produto.preco)}</td>
+
+                  <td>
+                    {produto.estoque <= 5 ? (
+                      <span className="estoque-baixo">
+                        {produto.estoque} - Estoque baixo!
+                      </span>
+                    ) : (
+                      <span className="estoque-normal">
+                        {produto.estoque} - Normal
+                      </span>
+                    )}
+                  </td>
+
+                  <td>
+                    <div className="acoes-produto">
+                      <button
+                        type="button"
+                        className="btn-entrada"
+                        onClick={() =>
+                          abrirMovimentacao(produto, "ENTRADA")
+                        }
+                      >
+                        + Entrada
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-saida"
+                        onClick={() =>
+                          abrirMovimentacao(produto, "SAIDA")
+                        }
+                        disabled={produto.estoque === 0}
+                      >
+                        - Saída
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-editar"
+                        onClick={() => editarProduto(produto)}
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-excluir"
+                        onClick={() => excluirProduto(produto.id)}
+                      >
+                        Excluir
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <section className="historico-section">
+        <h2>Histórico de Movimentações</h2>
+
+        {movimentacoes.length === 0 ? (
+          <p>Nenhuma movimentação registrada.</p>
+        ) : (
+          <div className="tabela-container">
+            <table className="tabela-historico">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Produto</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Estoque anterior</th>
+                  <th>Estoque posterior</th>
+                  <th>Data e hora</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {movimentacoes.map((movimentacao) => (
+                  <tr key={movimentacao.id}>
+                    <td>{movimentacao.id}</td>
+                    <td>{movimentacao.produtoNome}</td>
+
+                    <td>
+                      <span
+                        className={
+                          movimentacao.tipo === "ENTRADA"
+                            ? "tipo-entrada"
+                            : "tipo-saida"
+                        }
+                      >
+                        {movimentacao.tipo === "ENTRADA"
+                          ? "Entrada"
+                          : "Saída"}
+                      </span>
+                    </td>
+
+                    <td>
+                      {movimentacao.tipo === "ENTRADA"
+                        ? "+"
+                        : "-"}
+                      {movimentacao.quantidade}
+                    </td>
+
+                    <td>{movimentacao.estoqueAntes}</td>
+                    <td>{movimentacao.estoqueDepois}</td>
+
+                    <td>
+                      {new Date(
+                        movimentacao.criadoEm
+                      ).toLocaleString("pt-BR")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {produtoSelecionado && (
+        <div className="modal-overlay">
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-movimentacao"
+          >
+            <h2 id="titulo-movimentacao">
+              {tipoMovimentacao === "ENTRADA"
+                ? "Entrada de Estoque"
+                : "Saída de Estoque"}
+            </h2>
+
+            <p>
+              Produto: <strong>{produtoSelecionado.nome}</strong>
+            </p>
+
+            <p>
+              Estoque atual:{" "}
+              <strong>
+                {produtoSelecionado.estoque} unidades
+              </strong>
+            </p>
+
+            <form
+              className="form-modal"
+              onSubmit={realizarMovimentacao}
+            >
+              <label htmlFor="quantidade-movimentacao">
+                Quantidade
+              </label>
+
+              <input
+                id="quantidade-movimentacao"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="Informe a quantidade"
+                value={quantidade}
+                onChange={(e) =>
+                  setQuantidade(e.target.value)
+                }
+                disabled={processando}
+                autoFocus
+                required
+              />
+
+              {erroMovimentacao && (
+                <p className="mensagem-erro" role="alert">
+                  {erroMovimentacao}
+                </p>
+              )}
+
+              <div className="modal-acoes">
+                <button
+                  type="button"
+                  className="btn-cancelar"
+                  onClick={fecharMovimentacao}
+                  disabled={processando}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  className={
+                    tipoMovimentacao === "ENTRADA"
+                      ? "btn-entrada"
+                      : "btn-saida"
+                  }
+                  disabled={processando}
+                >
+                  {processando
+                    ? "Processando..."
+                    : "Confirmar"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

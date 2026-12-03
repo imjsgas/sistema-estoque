@@ -80,3 +80,35 @@ A causa provável foi a utilização dos arquivos do Prisma pelo backend enquant
 Os testes das operações de movimentação no backend foram aprovados conforme as verificações realizadas durante o desenvolvimento.
 
 A integração dessas funcionalidades com o frontend permanece pendente.
+
+## 7. Testes de movimentações no frontend
+
+Data: 03/12/2026.
+
+Produto utilizado: Mouse Gamer RBG (ID 5).
+
+| Teste | Resultado obtido | Status |
+|---|---|---|
+| Janela personalizada | Janela exibida corretamente e centralizada | Aprovado |
+| Entrada de 5 unidades | Estoque atualizado de 18 para 23 | Aprovado |
+| Saída de 3 unidades | Estoque atualizado de 23 para 20 | Aprovado |
+| Tentativa de saída de 50 unidades | Operação bloqueada por estoque insuficiente | Aprovado |
+| Persistência dos dados | Estoque e histórico mantidos após atualizar a página | Aprovado |
+
+### Melhorias implementadas
+
+- Botões de entrada e saída de estoque.
+- Janela personalizada para movimentações.
+- Validação das quantidades informadas.
+- Atualização automática dos indicadores.
+- Histórico de movimentações integrado ao frontend.
+- Diferenciação visual entre entradas e saídas.
+- Ajustes de responsividade no CSS.
+
+### Erros identificados
+
+Nenhum erro identificado durante os testes realizados.
+
+### Conclusão
+
+As funcionalidades de entrada e saída de estoque e histórico de movimentações foram implementadas e aprovadas nos testes realizados. A integração entre React, Express, Prisma e PostgreSQL está funcionando para as operações verificadas.

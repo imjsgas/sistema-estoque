@@ -88,3 +88,65 @@ A IA forneceu uma versão atualizada do backend, preservando as funcionalidades 
 **Resultado:**
 
 Backend atualizado e testes de entrada, saída, bloqueio de estoque negativo e consulta do histórico aprovados conforme as confirmações durante o desenvolvimento.
+
+### Registro 05 — Implementação das movimentações no frontend
+
+**Contexto da interação:**
+
+Foi fornecido à inteligência artificial o código completo do arquivo App.jsx para integração das funcionalidades de movimentação de estoque.
+
+**Resposta da IA (resumo):**
+
+A IA forneceu uma versão atualizada do arquivo App.jsx, mantendo as funcionalidades anteriores e implementando:
+
+- Botões de entrada e saída de estoque.
+- Janela personalizada para movimentações.
+- Validação das quantidades.
+- Bloqueio de estoque negativo.
+- Integração com as novas rotas do backend.
+- Histórico de movimentações.
+- Atualização automática dos indicadores.
+
+**Resultado:**
+
+Implementação concluída e funcionalidades aprovadas nos testes realizados.
+
+### Registro 06 — Estilização das novas funcionalidades
+
+**Contexto da interação:**
+
+Foi fornecido à inteligência artificial o código original do arquivo App.css.
+
+**Resposta da IA (resumo):**
+
+A IA forneceu uma versão atualizada do CSS, preservando a identidade visual existente e acrescentando a estilização dos novos componentes.
+
+**Decisões de engenharia:**
+
+- Utilização da cor verde para entradas.
+- Utilização da cor laranja para saídas.
+- Centralização da janela de movimentações.
+- Aumento da largura máxima do sistema de 900px para 1200px.
+- Adaptação da interface para diferentes tamanhos de tela.
+- Diferenciação visual das movimentações.
+- Inclusão de mensagens de erro e confirmação.
+
+**Resultado:**
+
+Interface atualizada e janela de movimentações exibida corretamente.
+
+### Registro 07 — Testes de integração
+
+**Resposta da IA (resumo):**
+
+A IA orientou a realização de cinco testes diretamente pela interface do sistema:
+
+- Exibição da janela personalizada.
+- Entrada de estoque.
+- Saída de estoque.
+- Bloqueio de estoque negativo.
+- Persistência dos dados após atualizar a página.
+
+**Resultado:**
+
+Todos os cinco testes foram aprovados conforme as verificações realizadas durante o desenvolvimento.
