@@ -150,3 +150,71 @@ A IA orientou a realização de cinco testes diretamente pela interface do siste
 **Resultado:**
 
 Todos os cinco testes foram aprovados conforme as verificações realizadas durante o desenvolvimento.
+
+### Registro 08 — Implementação do valor total do estoque
+
+**Resposta da IA (resumo):**
+
+A IA orientou a implementação do cálculo do valor total do estoque utilizando o método reduce do JavaScript, multiplicando o preço de cada produto pela quantidade disponível.
+
+Também orientou a criação de um quarto card no dashboard para apresentar o valor calculado.
+
+**Decisões de engenharia:**
+
+- Realização do cálculo diretamente no frontend.
+- Formatação monetária no padrão brasileiro.
+- Atualização automática do valor total.
+- Utilização da cor verde para o indicador financeiro.
+
+**Problema identificado:**
+
+O quarto card apareceu abaixo dos demais indicadores.
+
+**Solução aplicada:**
+
+Correção da estrutura JSX, posicionando o quarto card dentro da div painel-resumo.
+
+**Resultado:**
+
+Indicador financeiro implementado e aprovado nos testes.
+
+### Registro 09 — Implementação dos filtros por categoria
+
+**Resposta da IA (resumo):**
+
+A IA orientou a criação de um filtro por categoria integrado à pesquisa por nome dos produtos.
+
+**Decisões de engenharia:**
+
+- Utilização do useState para controlar a categoria selecionada.
+- Utilização do Set para evitar categorias duplicadas com nomes idênticos.
+- Utilização do filter para selecionar os produtos.
+- Combinação da pesquisa por nome com o filtro por categoria.
+- Inclusão de um botão para limpar os filtros.
+- Manutenção dos valores gerais do dashboard durante a filtragem.
+
+**Resultado:**
+
+Filtros implementados e aprovados nos testes realizados.
+
+### Registro 10 — Testes das novas funcionalidades
+
+**Resposta da IA (resumo):**
+
+A IA orientou a realização de testes de filtragem, pesquisa por nome, limpeza dos filtros e atualização automática do valor total após movimentações de estoque.
+
+**Resultado:**
+
+Todos os testes realizados foram aprovados conforme as verificações durante o desenvolvimento.
+
+## Registro 11 — Implementação dos gráficos
+
+**Resumo da interação:** Instalação da biblioteca Recharts, importação dos componentes, preparação dos dados e implementação dos gráficos de estoque por categoria e de entradas e saídas.
+
+## Registro 12 — Estilização dos gráficos
+
+**Resumo da interação:** Implementação de estilos CSS para organizar os gráficos em cards responsivos, com adaptação para diferentes tamanhos de tela.
+
+## Registro 13 — Testes dos gráficos
+
+**Resumo da interação:** Realização de testes de entrada e saída de estoque, verificando a atualização automática dos gráficos e a persistência dos dados após o recarregamento da página.

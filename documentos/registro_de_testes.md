@@ -112,3 +112,40 @@ Nenhum erro identificado durante os testes realizados.
 ### Conclusão
 
 As funcionalidades de entrada e saída de estoque e histórico de movimentações foram implementadas e aprovadas nos testes realizados. A integração entre React, Express, Prisma e PostgreSQL está funcionando para as operações verificadas.
+
+## 8. Testes de filtros e valor total do estoque
+
+Data: 03/12/2026.
+
+| Teste | Resultado obtido | Status |
+|---|---|---|
+| Filtro por categoria | Exibição dos produtos da categoria selecionada | Aprovado |
+| Combinação de filtros | Pesquisa por nome e categoria funcionando simultaneamente | Aprovado |
+| Limpeza dos filtros | Exibição de todos os produtos | Aprovado |
+| Pesquisa inexistente | Mensagem informando que nenhum produto foi encontrado | Aprovado |
+| Indicadores durante a filtragem | Valores gerais mantidos | Aprovado |
+| Cálculo do valor total | Soma dos preços multiplicados pelas quantidades | Aprovado |
+| Entrada de estoque | Aumento automático do valor total em R$ 178,00 | Aprovado |
+| Saída de estoque | Redução automática do valor total em R$ 178,00 | Aprovado |
+
+### Problema identificado
+
+O card de valor total do estoque inicialmente apareceu abaixo dos demais indicadores.
+
+### Solução aplicada
+
+Reposicionamento do quarto card dentro da estrutura painel-resumo no arquivo App.jsx.
+
+### Decisões de engenharia
+
+- Cálculo do valor total diretamente no frontend.
+- Geração automática da lista de categorias.
+- Combinação dos filtros por nome e categoria.
+- Inclusão de um botão para limpar os filtros.
+- Manutenção dos indicadores gerais durante a filtragem.
+- Diferenciação de categorias cadastradas com nomes distintos.
+- Formatação monetária no padrão brasileiro.
+
+### Conclusão
+
+As funcionalidades de filtro por categoria e valor total do estoque foram implementadas e aprovadas nos testes realizados, sem necessidade de alterações no backend ou no banco de dados.

@@ -1,4 +1,17 @@
 import { useState, useEffect } from "react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell
+} from "recharts";
 import "./App.css";
 
 const API = "http://localhost:3000";
@@ -11,6 +24,7 @@ function App() {
   const [mensagem, setMensagem] = useState("");
   const [produtos, setProdutos] = useState([]);
   const [pesquisa, setPesquisa] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState("");
 
   const [movimentacoes, setMovimentacoes] = useState([]);
   const [produtoSelecionado, setProdutoSelecionado] = useState(null);
@@ -30,9 +44,48 @@ function App() {
     (produto) => produto.estoque <= 5
   ).length;
 
-  const produtosFiltrados = produtos.filter((produto) =>
-    produto.nome.toLowerCase().includes(pesquisa.toLowerCase())
-  );
+  const valorTotalEstoque = produtos.reduce(
+  (total, produto) => total + produto.preco * produto.estoque,
+  0
+);
+
+ const categorias = [
+  ...new Set(produtos.map((produto) => produto.categoria))
+].sort();
+
+const produtosFiltrados = produtos.filter((produto) => {
+  const correspondeNome = produto.nome
+    .toLowerCase()
+    .includes(pesquisa.toLowerCase());
+
+  const correspondeCategoria =
+    categoriaFiltro === "" ||
+    produto.categoria === categoriaFiltro;
+
+  return correspondeNome && correspondeCategoria;
+});
+
+const dadosEstoqueCategoria = categorias.map((categoria) => ({
+  categoria: categoria,
+  quantidade: produtos
+    .filter((produto) => produto.categoria === categoria)
+    .reduce((total, produto) => total + produto.estoque, 0)
+}));
+
+const totalEntradas = movimentacoes
+  .filter((movimentacao) => movimentacao.tipo === "ENTRADA")
+  .reduce((total, movimentacao) => total + movimentacao.quantidade, 0);
+
+const totalSaidas = movimentacoes
+  .filter((movimentacao) => movimentacao.tipo === "SAIDA")
+  .reduce((total, movimentacao) => total + movimentacao.quantidade, 0);
+
+const dadosMovimentacoes = [
+  { tipo: "Entradas", quantidade: totalEntradas },
+  { tipo: "Saídas", quantidade: totalSaidas }
+];
+
+const coresMovimentacoes = ["#16a34a", "#c2410c"];
 
   function formatarPreco(valor) {
     return valor.toLocaleString("pt-BR", {
@@ -308,23 +361,92 @@ function App() {
       <h1>Sistema de Gerenciamento de Estoque</h1>
       <p>Controle seus produtos de forma simples.</p>
 
-      <div className="painel-resumo">
-        <div className="card-resumo">
-          <h3>Produtos Cadastrados</h3>
-          <strong>{totalProdutos}</strong>
-        </div>
+    <div className="painel-resumo">
+  <div className="card-resumo">
+    <h3>Produtos Cadastrados</h3>
+    <strong>{totalProdutos}</strong>
+  </div>
 
-        <div className="card-resumo">
-          <h3>Unidades em Estoque</h3>
-          <strong>{totalUnidades}</strong>
-        </div>
+  <div className="card-resumo">
+    <h3>Unidades em Estoque</h3>
+    <strong>{totalUnidades}</strong>
+  </div>
 
-        <div className="card-resumo alerta">
-          <h3>Estoque Baixo</h3>
-          <strong>{produtosEstoqueBaixo}</strong>
-        </div>
-      </div>
+  <div className="card-resumo alerta">
+    <h3>Estoque Baixo</h3>
+    <strong>{produtosEstoqueBaixo}</strong>
+  </div>
 
+  <div className="card-resumo valor-estoque">
+    <h3>Valor Total do Estoque</h3>
+    <strong>{formatarPreco(valorTotalEstoque)}</strong>
+  </div>
+</div>
+<div className="painel-graficos">
+  <div className="card-grafico">
+    <h3>Estoque por Categoria</h3>
+
+    {dadosEstoqueCategoria.length === 0 ? (
+      <p>Nenhum produto cadastrado.</p>
+    ) : (
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart data={dadosEstoqueCategoria}>
+          <CartesianGrid strokeDasharray="3 3" />
+
+          <XAxis dataKey="categoria" />
+
+          <YAxis allowDecimals={false} />
+
+          <Tooltip />
+
+          <Legend />
+
+          <Bar
+            dataKey="quantidade"
+            name="Unidades em estoque"
+            fill="#2563eb"
+            radius={[6, 6, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    )}
+  </div>
+
+  <div className="card-grafico">
+    <h3>Entradas e Saídas de Estoque</h3>
+
+    {totalEntradas + totalSaidas === 0 ? (
+      <p>Nenhuma movimentação registrada.</p>
+    ) : (
+      <ResponsiveContainer width="100%" height={280}>
+        <PieChart>
+          <Pie
+            data={dadosMovimentacoes}
+            dataKey="quantidade"
+            nameKey="tipo"
+            cx="50%"
+            cy="45%"
+            innerRadius={50}
+            outerRadius={90}
+            paddingAngle={3}
+            label
+          >
+            {dadosMovimentacoes.map((item, index) => (
+              <Cell
+                key={item.tipo}
+                fill={coresMovimentacoes[index]}
+              />
+            ))}
+          </Pie>
+
+          <Tooltip />
+
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    )}
+  </div>
+</div>
       <h2>Cadastro de Produtos</h2>
 
       <form onSubmit={cadastrarProduto}>
@@ -377,13 +499,40 @@ function App() {
 
       <h2>Produtos Cadastrados</h2>
 
-      <input
-        type="text"
-        placeholder="Pesquisar produto pelo nome..."
-        value={pesquisa}
-        onChange={(e) => setPesquisa(e.target.value)}
-        className="campo-pesquisa"
-      />
+     <div className="filtros-produtos">
+  <input
+    type="text"
+    placeholder="Pesquisar produto pelo nome..."
+    value={pesquisa}
+    onChange={(e) => setPesquisa(e.target.value)}
+    className="campo-pesquisa"
+  />
+
+  <select
+    className="filtro-categoria"
+    value={categoriaFiltro}
+    onChange={(e) => setCategoriaFiltro(e.target.value)}
+  >
+    <option value="">Todas as categorias</option>
+
+    {categorias.map((categoria) => (
+      <option key={categoria} value={categoria}>
+        {categoria}
+      </option>
+    ))}
+  </select>
+
+  <button
+    type="button"
+    className="btn-limpar-filtros"
+    onClick={() => {
+      setPesquisa("");
+      setCategoriaFiltro("");
+    }}
+  >
+    Limpar filtros
+  </button>
+</div>
 
       {produtosFiltrados.length === 0 ? (
         <p>Nenhum produto encontrado.</p>

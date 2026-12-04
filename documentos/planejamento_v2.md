@@ -8,9 +8,9 @@ A segunda versão do projeto tem como objetivo aprimorar o Sistema de Gerenciame
 
 - [x] Entrada e saída de estoque.
 - [x] Histórico de movimentações.
-- [ ] Filtros por categoria.
-- [ ] Cálculo do valor total do estoque.
-- [ ] Gráficos no dashboard.
+- [x] Filtros por categoria.
+- [x] Cálculo do valor total do estoque.
+- [x] Gráficos no dashboard.
 - [ ] Exportação de relatórios em CSV.
 - [ ] Edição de produtos por janela personalizada.
 - [ ] Modo claro e escuro.
